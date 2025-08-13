@@ -54,7 +54,12 @@ class CertificateAPITester:
                 print(f"❌ Failed - Expected {expected_status}, got {response.status_code}")
                 print(f"   Response: {response.text[:500]}")
 
-            return success, response.json() if response.text and response.text.strip() else {}
+            try:
+                response_data = response.json() if response.text and response.text.strip() else {}
+                return success, response_data
+            except:
+                # Handle non-JSON responses (like HTML from root endpoint)
+                return success, {"text": response.text[:200] if response.text else ""}
 
         except requests.exceptions.RequestException as e:
             print(f"❌ Failed - Network Error: {str(e)}")
